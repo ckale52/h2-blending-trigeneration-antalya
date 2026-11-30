@@ -69,7 +69,7 @@ study/
 ## Requirements
 
 - Python 3 with `numpy`, `pandas` and `matplotlib`.
-- EnergyPlus 22.1 for stage 1.1. The hourly demand it produces is included, so the later stages run without it.
+- EnergyPlus 26.1 for stage 1.1. The hourly demand it produces is included, so the later stages run without it.
 - HOMER Pro 3.16 for stage 5. The model files with their results and the exported result tables
   are included, so stage 6 runs without it.
 
