@@ -657,7 +657,7 @@ def methodology_flowchart(run=True):
     C_FILL = 'white'
     C_ARROW = '#5D6D7E'
     C_TEXT = 'black'
-    STEPS = [('Study site and facility', 'Location, climate zone and DOE/PNNL reference large-hotel model fixed'), ('Meteorological record', 'Hourly weather for the site obtained from TMYx'), ('Demand profiles', 'Electrical, thermal and cooling demand simulated using EnergyPlus software'), ('Baseline system', 'CHP at part-load efficiency, absorption chiller through a hydraulic separator, electric chiller and boiler, grid electricity'), ('Blending scenarios', 'Hydrogen and residual electricity demand derived for 0, 5, 10, 15 and 20 vol% H$_2$'), ('System selection', 'PV (0–350 kW), converter, electrolyser and tank selected in HOMER Pro: lowest NPC among systems with an array and a tank'), ('Economic and emissions analysis', 'OPEX, total NPC, LCOH and net operational CO$_2$ against two references; emission-factor sensitivity'), ('Results', 'Blending ratio and PV size compared on OPEX, NPC and net CO$_2$')]
+    STEPS = [('Study site and facility', 'Location, climate zone and DOE/PNNL reference large-hotel model fixed'), ('Meteorological record', 'Hourly weather for the site obtained from TMYx'), ('Demand profiles', 'Electrical, thermal and cooling demand simulated using EnergyPlus software'), ('Grid-only plant', 'CHP at part-load efficiency, absorption chiller through a hydraulic separator, electric chiller and boiler, grid electricity'), ('Blending scenarios', 'Hydrogen and residual electricity demand derived for 5, 10, 15 and 20 vol% H$_2$'), ('System selection', 'PV (0–350 kW), converter, electrolyser and tank selected in HOMER Pro: lowest NPC among systems with an array and a tank'), ('Economic and emissions analysis', 'OPEX, total NPC, LCOH and net operational CO$_2$ against two references; sensitivity analysis'), ('Results', 'Blending ratio and PV size compared on OPEX, NPC and net CO$_2$')]
     LEFT = 4
     BOX_W, GAP = (5.6, 0.2)
     COL_X = (0.45, 7.3)
@@ -844,7 +844,7 @@ def system_diagram(run=True):
     box(X_DEM, Y_FUEL, 'Heating and\nhot water', C_ENDS)
     box(X_DEM, (Y_ABS + Y_MID) / 2, 'Cooling', C_ENDS, h=Y_ABS - Y_MID + BH)
     box(X_DEM, Y_BUS, 'Electrical\nload', C_ENDS)
-    box(X_CONV, Y_FUEL, 'CHP engine\n160 kW$_{\\mathrm{e}}$', C_OLD, w=1.0)
+    box(X_CONV, Y_FUEL, 'CHP unit\n160 kW$_{\\mathrm{e}}$', C_OLD, w=1.0)
     box(X_CHIL, Y_ABS, 'Absorption\nchiller', C_OLD)
     box(X_CHIL, Y_MID, 'Electric\nchiller', C_OLD)
     box(X_BOIL, Y_MID, 'Electric\nboiler', C_OLD)
@@ -883,7 +883,7 @@ def system_diagram(run=True):
     ax.text(x_rej + 0.07, Y_FUEL + 0.24, 'heat rejected', fontsize=NOTE_PT, ha='left', va='center')
     flow('cool', [(X_CHIL + 0.43, Y_ABS), (X_DEM - 0.43, Y_ABS)])
     flow('cool', [(X_CHIL + 0.43, Y_MID), (X_DEM - 0.43, Y_MID)])
-    handles = [Line2D([], [], color=FLOW['gas'][0], linestyle=FLOW['gas'][1], linewidth=LW, label='Natural gas'), Line2D([], [], color=FLOW['h2'][0], linestyle=FLOW['h2'][1], linewidth=LW, label='Hydrogen'), Line2D([], [], color=FLOW['el'][0], linestyle=FLOW['el'][1], linewidth=LW, label='Electricity'), Line2D([], [], color=FLOW['heat'][0], linestyle=FLOW['heat'][1], linewidth=LW, label='Heat'), Line2D([], [], color=FLOW['cool'][0], linestyle=FLOW['cool'][1], linewidth=LW, label='Cooling'), Patch(facecolor=C_OLD, edgecolor=C_EDGE, label='Existing plant'), Patch(facecolor=C_NEW, edgecolor=C_EDGE, label='Added equipment'), Patch(facecolor=C_ENDS, edgecolor=C_EDGE, label='Supply or demand')]
+    handles = [Line2D([], [], color=FLOW['gas'][0], linestyle=FLOW['gas'][1], linewidth=LW, label='Natural gas'), Line2D([], [], color=FLOW['h2'][0], linestyle=FLOW['h2'][1], linewidth=LW, label='Hydrogen'), Line2D([], [], color=FLOW['el'][0], linestyle=FLOW['el'][1], linewidth=LW, label='Electricity'), Line2D([], [], color=FLOW['heat'][0], linestyle=FLOW['heat'][1], linewidth=LW, label='Heat'), Line2D([], [], color=FLOW['cool'][0], linestyle=FLOW['cool'][1], linewidth=LW, label='Cooling'), Patch(facecolor=C_OLD, edgecolor=C_EDGE, label='Trigeneration plant'), Patch(facecolor=C_NEW, edgecolor=C_EDGE, label='Added equipment'), Patch(facecolor=C_ENDS, edgecolor=C_EDGE, label='Supply or demand')]
     ax.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, 0.0), ncol=4, fontsize=LEGEND_PT, frameon=False, handlelength=2.4, columnspacing=1.4)
     os.makedirs(OUT, exist_ok=True)
     fig.savefig(os.path.join(OUT, 'step0_system_diagram.png'), dpi=300)
@@ -1385,7 +1385,7 @@ def plant_simulation(run=True):
             b.bar(x, monthly(lf * 100), 0.68, color=C_EL)
             b.axhline(self.chp_params['min_load'] * 100, color=C_REF, linestyle='--', linewidth=1.0)
             b.set_ylim(0, 112)
-            b.set_ylabel('Mean load factor (%)', fontsize=LABEL_PT)
+            b.set_ylabel('Mean load ratio (%)', fontsize=LABEL_PT)
             b.set_title('(b) CHP unit', fontsize=TITLE_PT, loc='left')
             b2 = b.secondary_yaxis('right', functions=(lambda v: v / 100 * cap_e, lambda v: v / cap_e * 100))
             b2.set_ylabel('Electricity generated (kW$_\\mathrm{e}$)', fontsize=LABEL_PT)
@@ -1393,7 +1393,7 @@ def plant_simulation(run=True):
             c = fig.add_subplot(gs[1, 1])
             c.bar(x, monthly(q_abs / ABS_HEAT_IN_KW * 100), 0.68, color=C_ABS)
             c.set_ylim(0, 112)
-            c.set_ylabel('Mean load factor (%)', fontsize=LABEL_PT)
+            c.set_ylabel('Mean load ratio (%)', fontsize=LABEL_PT)
             c.set_title('(c) Absorption chiller', fontsize=TITLE_PT, loc='left')
             c.text(0.97, 0.95, 'peak hour %.0f%% of rating' % (100 * q_abs.max() / ABS_HEAT_IN_KW), transform=c.transAxes, ha='right', va='top', fontsize=LEG_PT, color=C_ABS)
             c2 = c.secondary_yaxis('right', functions=(lambda v: v / 100 * ABS_COOL_KW, lambda v: v / ABS_COOL_KW * 100))
@@ -1741,11 +1741,11 @@ def unmet_figure(run=True):
         covered = np.divide(np.minimum(left, tot_mk), tot_mk, out=np.zeros_like(tot_mk), where=tot_mk > 0)
         ec_grid, boil_grid = (ec * (1 - covered), boil * (1 - covered))
         e_boiler, e_chiller = (boil_grid.sum() / M, ec_grid.sum() / M)
-        return (d, [dict(name='electricity', sub=E_SUB, colour=C_EL, dark=C_EL_D, res=np.maximum(0.0, base - chp), served=np.minimum(base, chp), ylab='Electricity unmet by CHP', label='Electricity', by='grid import (cooling service excluded)', eq=None), dict(name='heat', sub=TH_SUB, colour=C_TH, dark=C_TH_D, res=BOILER_EFFICIENCY * boil_grid, served=d['Heat_Demand_kW'].values - BOILER_EFFICIENCY * boil_grid, ylab='Heat unmet by CHP', label='Heat', by='electric boiler on grid power', eq=e_boiler), dict(name='cooling', sub=TH_SUB, colour=C_CO, dark=C_CO_D, res=COP_ELEC_CHILLER * ec_grid, served=d['Cooling_Demand_kW'].values - COP_ELEC_CHILLER * ec_grid, ylab='Cooling unmet by CHP', label='Cooling', by='electric chiller on grid power', eq=e_chiller)])
+        return (d, [dict(name='electricity', sub=E_SUB, colour=C_EL, dark=C_EL_D, res=np.maximum(0.0, base - chp), served=np.minimum(base, chp), ylab='Electricity not covered by the CHP unit', label='Electricity', by='grid import (cooling service excluded)', eq=None), dict(name='heat', sub=TH_SUB, colour=C_TH, dark=C_TH_D, res=BOILER_EFFICIENCY * boil_grid, served=d['Heat_Demand_kW'].values - BOILER_EFFICIENCY * boil_grid, ylab='Heat not covered by the CHP unit', label='Heat', by='electric boiler on grid power', eq=e_boiler), dict(name='cooling', sub=TH_SUB, colour=C_CO, dark=C_CO_D, res=COP_ELEC_CHILLER * ec_grid, served=d['Cooling_Demand_kW'].values - COP_ELEC_CHILLER * ec_grid, ylab='Cooling not covered by the CHP unit', label='Cooling', by='electric chiller on grid power', eq=e_chiller)])
 
     def main():
         d, series = load()
-        titles = {'electricity': '(a) Electricity unmet by CHP: grid import', 'heat': '(b) Heat unmet by CHP: electric boiler on grid power', 'cooling': '(c) Cooling unmet by CHP: electric chiller on grid power'}
+        titles = {'electricity': '(a) Electricity not covered by the CHP unit: grid import', 'heat': '(b) Heat not covered by the CHP unit: electric boiler on grid power', 'cooling': '(c) Cooling not covered by the CHP unit: electric chiller on grid power'}
         ylabs = {'electricity': 'Electricity', 'heat': 'Heat', 'cooling': 'Cooling'}
         for s in series:
             tot = s['res'].sum() / 1000
