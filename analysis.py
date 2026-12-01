@@ -2390,6 +2390,7 @@ def homer_model_files(run=True):
     PV_CAPEX = 1095
     CONV_CAPEX = 285
     PV_OM = round(0.01 * PV_CAPEX, 2)
+    PV_EFF = 24.43
     CONV_OM = round(0.01 * CONV_CAPEX, 2)
     ELY_OM = round(0.03 * ELY_CAPEX, 2)
     STACK_HOURS = 50000
@@ -2555,6 +2556,7 @@ def homer_model_files(run=True):
         text = remove_chp_surplus_source(text)
         m = section(text, 'Pvs')
         s = m.group(0)
+        s = sub_once(s, '(<EfficiencyAtStcSensitivity[^>]*>\\s*<decimal>)18\\.40(</decimal>)', lambda k: f'{k.group(1)}{PV_EFF}{k.group(2)}', 'pv efficiency')
         i = s.index('<Name>Size</Name>')
         head, tail = (s[:i], s[i:])
         head = set_list(head, 'CapitalMultiplier', PV_CAPEX_MULT, 'pv capital multiplier')
@@ -2940,7 +2942,7 @@ def evaluation(run=True):
         plt.rcParams.update({'font.family': 'DejaVu Sans', 'text.color': INK, 'axes.labelcolor': INK2})
         m = main.set_index('system')
         pick = ['%0 yalnız şebeke', f"%0 şebeke-PV {int(hyd.config.iloc[0].split('/')[0])} kW"] + [f'%{r} optimum' for r in hyd.index]
-        labels = ['Grid\nonly', 'Grid–\nPV'] + [f'{r}%\nH$_2$' for r in hyd.index]
+        labels = ['Grid\nonly', 'Grid–\nPV'] + [f'{r}\nvol%' for r in hyd.index]
         colours = [C_GRID, C_PV] + [C_H2] * len(hyd)
         panels = [('opex', 1000.0, '(a) OPEX (10$^3$ \\$/yr)', '{:.0f}'), ('npc_total', 1000000.0, '(b) Total NPC (10$^6$ \\$)', '{:.2f}'), ('co2', 1, '(c) Net CO$_2$ (t/yr)', '{:.0f}')]
         fig, axes = plt.subplots(1, 3, figsize=(FIG_W_IN, 2.75), constrained_layout=True)
@@ -2990,7 +2992,7 @@ def evaluation(run=True):
             ax.set_yticklabels([names[k] for k in order], fontsize=TICK_PT)
             if j:
                 ax.tick_params(axis='y', labelleft=False, length=0)
-            ax.set_title(f"({'abcd'[j]}) {r}% H$_2$", fontsize=TITLE_PT, loc='left', color=INK)
+            ax.set_title(f"({'abcd'[j]}) {r} vol% H$_2$", fontsize=TITLE_PT, loc='left', color=INK)
             ax.set_xlabel(f'LCOH (\\$/kg)\nbase {b:.2f}', fontsize=LABEL_PT)
             ax.grid(False, axis='y')
             ax.grid(True, axis='x', alpha=0.3)
@@ -3000,7 +3002,7 @@ def evaluation(run=True):
         for r, e in hyd.iterrows():
             y = (-e.d_ng_m3 * F_NG + e.d_net_grid_kwh * ef) / 1000
             ax.plot(ef, y, color=RAMP[r], linewidth=2)
-            ax.annotate(f'{r}% H$_2$', (ef[-1], y[-1]), xytext=(4, 0), textcoords='offset points', va='center', fontsize=TICK_PT, color=INK)
+            ax.annotate(f'{r} vol%', (ef[-1], y[-1]), xytext=(4, 0), textcoords='offset points', va='center', fontsize=TICK_PT, color=INK)
         ax.axhline(0, color=INK, linewidth=0.8)
         bottom = ax.get_ylim()[0]
         marks = [(hyd.ef_breakeven.mean(), f'break-even\n{hyd.ef_breakeven.mean():.3f}'), (F_GRID, f'grid average\n{F_GRID}'), (F_GRID_HIGH, f'combined margin\n{F_GRID_HIGH}')]
@@ -3101,13 +3103,13 @@ def evaluation(run=True):
             f = first.d_npc_total / (first.abatement * -first.d_co2)
             slope = (co2.iloc[1] - co2.iloc[0]) / (co2.index[1] - co2.index[0])
             y = npc.index.to_numpy()
-            x = np.linspace(0, -co2.iloc[0] / slope * 0.985, 120)
+            x = np.linspace(0, -co2.iloc[0] / slope * 0.9995, 400)
             keep = slice(None)
             zz = npc.to_numpy()[:, None] / f / -(co2.iloc[0] + slope * x[None, :])
             check = g[(g.ef_grid == 0.05) & (g.sellback == y[10])].abatement.iloc[0]
             assert abs(np.interp(0.05, x, zz[10]) / check - 1) < 0.001
             ax.axvspan(hyd.ef_breakeven.mean(), ef_max, color='#d9dde1', zorder=0)
-            ax.contourf(x[keep], y, zz, levels=[800] + levels + [40000], cmap=cmap, norm=LogNorm(800, 40000))
+            ax.contourf(x[keep], y, zz, levels=[800] + levels + [40000], cmap=cmap, norm=LogNorm(800, 40000), extend='max')
             cs = ax.contour(x[keep], y, zz, levels=levels, colors='black', linewidths=0.5)
             ax.clabel(cs, fmt=lambda v: f'{v:,.0f}', fontsize=VALUE_PT - 0.5, inline_spacing=2, manual=[(np.interp(lv, zz[len(y) // 2], x), y[len(y) // 2]) for lv in levels])
             ax.axvline(hyd.ef_breakeven.mean(), color=INK, linewidth=0.8, linestyle=(0, (4, 3)))
@@ -3116,7 +3118,7 @@ def evaluation(run=True):
             ax.set_xlim(0, ef_max)
             ax.set_ylim(0, y.max())
             ax.set_xticks([0, 0.05, 0.1])
-            ax.set_title(f"({'abcd'[j]}) {r}% H$_2$", fontsize=TITLE_PT, loc='left', color=INK)
+            ax.set_title(f"({'abcd'[j]}) {r} vol% H$_2$", fontsize=TITLE_PT, loc='left', color=INK)
             ax.set_xlabel('Grid emission factor\n(kg CO$_2$/kWh)', fontsize=LABEL_PT)
             ax.grid(False)
             _style(ax)
