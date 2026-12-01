@@ -325,7 +325,7 @@ def site_climate_figure(run=True):
         h = [q for s in (ax, a2, a3) for q in s.get_legend_handles_labels()[0]]
         l = [q for s in (ax, a2, a3) for q in s.get_legend_handles_labels()[1]]
         ax.legend(h, l, loc='upper left', fontsize=LEG_PT, framealpha=0.95)
-        ax.set_title('(b) Monthly data supplied to HOMER Pro', fontsize=TITLE_PT, fontweight='bold')
+        ax.set_title('(b) Monthly summary', fontsize=TITLE_PT, fontweight='bold')
 
     def plot(kt, ghi, temp, temp_h, ghi_h, path):
         fig, ax = plt.subplots(2, 1, figsize=(FIG_W_IN, 5.6), constrained_layout=True)
@@ -874,6 +874,13 @@ def system_diagram(run=True):
     flow('heat', [(X_BOIL, Y_MID + BH / 2), (X_BOIL, Y_FUEL)])
     for x in (X_CHIL, X_BOIL):
         ax.plot([x], [Y_FUEL], marker='o', markersize=4.0, color=FLOW['heat'][0], zorder=3)
+    y_sep = (Y_FUEL + Y_ABS + BH / 2) / 2
+    ax.plot([X_CHIL], [y_sep], marker='s', markersize=6.5, markerfacecolor='white', markeredgecolor=FLOW['heat'][0], markeredgewidth=1.2, zorder=3)
+    ax.text(X_CHIL - 0.1, y_sep, 'hydraulic\nseparator', fontsize=NOTE_PT, ha='right', va='center', linespacing=0.95)
+    x_rej = (X_BOIL + X_CHIL) / 2
+    flow('heat', [(x_rej, Y_FUEL), (x_rej, Y_FUEL + 0.34)])
+    ax.plot([x_rej], [Y_FUEL], marker='o', markersize=4.0, color=FLOW['heat'][0], zorder=3)
+    ax.text(x_rej + 0.07, Y_FUEL + 0.24, 'heat rejected', fontsize=NOTE_PT, ha='left', va='center')
     flow('cool', [(X_CHIL + 0.43, Y_ABS), (X_DEM - 0.43, Y_ABS)])
     flow('cool', [(X_CHIL + 0.43, Y_MID), (X_DEM - 0.43, Y_MID)])
     handles = [Line2D([], [], color=FLOW['gas'][0], linestyle=FLOW['gas'][1], linewidth=LW, label='Natural gas'), Line2D([], [], color=FLOW['h2'][0], linestyle=FLOW['h2'][1], linewidth=LW, label='Hydrogen'), Line2D([], [], color=FLOW['el'][0], linestyle=FLOW['el'][1], linewidth=LW, label='Electricity'), Line2D([], [], color=FLOW['heat'][0], linestyle=FLOW['heat'][1], linewidth=LW, label='Heat'), Line2D([], [], color=FLOW['cool'][0], linestyle=FLOW['cool'][1], linewidth=LW, label='Cooling'), Patch(facecolor=C_OLD, edgecolor=C_EDGE, label='Existing plant'), Patch(facecolor=C_NEW, edgecolor=C_EDGE, label='Added equipment'), Patch(facecolor=C_ENDS, edgecolor=C_EDGE, label='Supply or demand')]
@@ -2985,7 +2992,7 @@ def evaluation(run=True):
         fig.legend(handles=[Patch(color=C_GRID, label='Grid only'), Patch(color=C_PV, label='Grid–PV'), Patch(color=C_H2, label='Grid–PV with hydrogen')], loc='outside lower center', ncol=3, fontsize=TICK_PT, frameon=False)
         fig.savefig(OUT / 'step4_fig11_comparison.png', dpi=300)
         plt.close(fig)
-        names = {'eff': f'Electrolyser efficiency\n{H.EFF_LOW}–{H.EFF_HIGH} %', 'ely_mult': f'Electrolyser capital\n{H.ELY_CAPEX}–{H.ELY_CAPEX * H.ELY_CAPEX_MULT[1]:.0f} \\$/kW', 'degradation': f'Degradation\n{100 * DEGRADATION[0]:.1f}–{100 * DEGRADATION[1]:.1f} %/yr', 'disc': f'Discount rate\n{H.DISCOUNT[1]}–{H.DISCOUNT[0]} %', 'import': f'Import price\n{IMPORT_RANGE[0]}–{IMPORT_RANGE[1]} \\$/kWh', 'sell': f'Export price\n{H.EXPORT_NET}–{H.EXPORT_GROSS} \\$/kWh'}
+        names = {'eff': f'Electrolyser efficiency\n{H.EFF_LOW}–{H.EFF_HIGH} %', 'ely_mult': f'Electrolyser capital\n{H.ELY_CAPEX}–{H.ELY_CAPEX * H.ELY_CAPEX_MULT[1]:.0f} \\$/kW', 'degradation': f'Degradation\n0–{100 * DEGRADATION[1]:.1f} %/yr', 'disc': f'Discount rate\n{H.DISCOUNT[1]}–{H.DISCOUNT[0]} %', 'import': f'Import price\n{IMPORT_RANGE[0]}–{IMPORT_RANGE[1]} \\$/kWh', 'sell': f'Export price\n{H.EXPORT_NET}–{H.EXPORT_GROSS} \\$/kWh'}
         order = list(names)[::-1]
         fig = plt.figure(figsize=(FIG_W_IN, 5.5), constrained_layout=True)
         gs = fig.add_gridspec(2, len(hyd), height_ratios=[1, 1.05])
