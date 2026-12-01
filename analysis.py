@@ -45,7 +45,7 @@ def building_simulation(run=True):
     EP26 = 'C:\\EnergyPlusV26-1-0'
     EP22 = os.path.join(tempfile.gettempdir(), 'ep', 'EnergyPlus-22.1.0-4a18f3e098-Windows-x86_64')
     CHAIN = ['V22-1-0-to-V22-2-0', 'V22-2-0-to-V23-1-0', 'V23-1-0-to-V23-2-0', 'V23-2-0-to-V24-1-0', 'V24-1-0-to-V24-2-0', 'V24-2-0-to-V25-1-0', 'V25-1-0-to-V25-2-0', 'V25-2-0-to-V26-1-0']
-    METERS = ['Electricity:Facility', 'NaturalGas:Facility', 'Heating:NaturalGas', 'WaterSystems:NaturalGas', 'InteriorEquipment:NaturalGas', 'Cooling:Electricity', 'Heating:Electricity', 'Fans:Electricity', 'InteriorLights:Electricity', 'InteriorEquipment:Electricity', 'Cooling:EnergyTransfer']
+    METERS = ['Electricity:Facility', 'NaturalGas:Facility', 'Heating:NaturalGas', 'WaterSystems:NaturalGas', 'InteriorEquipment:NaturalGas', 'Cooling:Electricity', 'Heating:Electricity', 'Fans:Electricity', 'InteriorLights:Electricity', 'InteriorEquipment:Electricity', 'Cooling:EnergyTransfer', 'Chillers:EnergyTransfer']
 
     def localise_calendar(text):
         text, n_dst = re.subn('\\n\\s*RunPeriodControl:DaylightSavingTime,[^;]*;', '\n', text)
@@ -417,7 +417,7 @@ def demand_figures(run=True):
         d['thermal'] = d['heating'] + d['dhw']
         d['electric'] = d['Electricity:Facility_kW']
         d['electric_net'] = d['electric'] - d['Cooling:Electricity_kW']
-        d['cooling'] = d['Cooling:EnergyTransfer_kW']
+        d['cooling'] = d['Chillers:EnergyTransfer_kW']
         named = sum((d[c] for c, _, _ in EL_PARTS))
         d['other_el'] = (d['electric'] - named).clip(lower=0)
         return d
@@ -941,7 +941,7 @@ def plant_simulation(run=True):
         c = np.interp(q_chp, _Q_GRID, _LIM[:, 1])
         cop = np.divide(c, h, out=np.zeros_like(h, dtype=float), where=h > 0)
         return (h, c, cop)
-    COP_ELEC_CHILLER = 3.212483
+    COP_ELEC_CHILLER = 3.13665
     LHV_NG_KWH_M3 = 9.5
     PRICE_NG_USD_M3 = round(20.162645 / 44.5107, 4)
     PRICE_IMPORT_USD_KWH = round(534.3089 / 100 / 44.5107, 4)
@@ -971,7 +971,7 @@ def plant_simulation(run=True):
             heating = df['Heating:NaturalGas_kW'] * 0.8
             dhw = df['WaterSystems:NaturalGas_kW'] * 0.95
             start_date = datetime(2024, 1, 1, 0, 0, 0)
-            self.demand_data = pd.DataFrame({'timestamp': [start_date + timedelta(hours=i) for i in range(self.total_hours)], 'hour': np.arange(self.total_hours) % 24, 'day_of_year': np.arange(self.total_hours) // 24 + 1, 'month': self._month_index(), 'electric_base_kw': df['Electricity:Facility_kW'] - df['Cooling:Electricity_kW'], 'heat_demand_kw': heating + dhw, 'cooling_demand_kw': df['Cooling:EnergyTransfer_kW'], 'outdoor_temp': self._epw_drybulb()})
+            self.demand_data = pd.DataFrame({'timestamp': [start_date + timedelta(hours=i) for i in range(self.total_hours)], 'hour': np.arange(self.total_hours) % 24, 'day_of_year': np.arange(self.total_hours) // 24 + 1, 'month': self._month_index(), 'electric_base_kw': df['Electricity:Facility_kW'] - df['Cooling:Electricity_kW'], 'heat_demand_kw': heating + dhw, 'cooling_demand_kw': df['Chillers:EnergyTransfer_kW'], 'outdoor_temp': self._epw_drybulb()})
             d = self.demand_data
             print(f'{self.total_hours} saatlik EnergyPlus verisi yuklendi')
             for name, col, unit in (('Elektrik (chiller haric)', 'electric_base_kw', 'kW_e'), ('Isitma', 'heat_demand_kw', 'kW_th'), ('Sogutma', 'cooling_demand_kw', 'kW_th')):
@@ -1655,7 +1655,7 @@ def supplied_figure(run=True):
     OUT = os.path.join(STEP1, 'output', 'step1_supplied_by_chp.png')
     COP_ABS = 70.3 / 100.0
     BOILER_EFFICIENCY = 0.99
-    COP_ELEC_CHILLER = 3.212483
+    COP_ELEC_CHILLER = 3.13665
     MONTH_LAB = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
     DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     C_EL, C_TH, C_CO = ('#e74c3c', '#d35400', '#16a085')
@@ -1715,7 +1715,7 @@ def unmet_figure(run=True):
     CSV = os.path.join(STEP1, 'data', 'step1_simulation_results.csv')
     OUT = os.path.join(STEP1, 'output', 'step1_unmet_by_chp.png')
     BOILER_EFFICIENCY = 0.99
-    COP_ELEC_CHILLER = 3.212483
+    COP_ELEC_CHILLER = 3.13665
     MONTH_LAB = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
     DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     C_EL, C_TH, C_CO = ('#e74c3c', '#d35400', '#16a085')
@@ -2397,7 +2397,7 @@ def homer_model_files(run=True):
     STACK_COST_SHARE = 0.11
     ELY_REPLACEMENT = round(STACK_COST_SHARE * ELY_CAPEX)
     OPT_FLH = {5: 2484, 10: 2567, 15: 5317, 20: 7375}
-    STACK_YEARS = 10
+    STACK_YEARS = 7
     ELY_LIFE = {r: STACK_YEARS for r in OPT_FLH}
     TANK_OM = round(0.01 * TANK_CAPEX, 2)
     PV_SPACE = [0, 125, 250, 350]
@@ -2856,7 +2856,18 @@ def evaluation(run=True):
                 if o is None:
                     tor.append(dict(ratio=r, parameter=key, value=val, config='uygun sistem yok'))
                     continue
-                tor.append(dict(ratio=r, parameter=key, value=val, config=config(o), **hydrogen_effect(r, o, ref_for(o, ref_case))))
+                e = dict(hydrogen_effect(r, o, ref_for(o, ref_case)))
+                if key == 'ely_mult' and val != 1:
+                    v = 1 / (1 + o.disc / 100)
+                    yrs = range(H.STACK_YEARS, LIFE, H.STACK_YEARS)
+                    left = 1 - (LIFE - max(yrs)) / H.STACK_YEARS
+                    extra = o.ely * H.ELY_CAPEX * (val - 1)
+                    add_om = extra * 0.03
+                    add_npc = extra * H.STACK_COST_SHARE * (sum((v ** y for y in yrs)) - left * v ** LIFE) + add_om * o.pvaf
+                    e['d_npc_total'] += add_npc
+                    e['d_opex'] += add_om
+                    e['lcoh'] += add_npc / o.pvaf / H2[r]
+                tor.append(dict(ratio=r, parameter=key, value=val, config=config(o), **e))
             ref0 = ref_for(opts[r], base[0])
             tor.append(dict(ratio=r, parameter='ef_grid', value=F_GRID_HIGH, config=config(opts[r]), **hydrogen_effect(r, opts[r], ref0, ef=F_GRID_HIGH)))
             for price in IMPORT_RANGE:
@@ -2867,23 +2878,31 @@ def evaluation(run=True):
                 e['lcoh'] += add_npc / opts[r]['pvaf'] / H2[r]
                 tor.append(dict(ratio=r, parameter='import', value=price, config=config(opts[r]), **e))
             for rate in DEGRADATION:
-                add_npc, add_co2 = degradation_effect(ts[r], opts[r], rate)
-                e = dict(e0)
+                k_end = 1 / (1 - rate * (H.STACK_YEARS - 0.5))
+                month = pd.date_range('2026-01-01', periods=8760, freq='h').month
+                need = ts[r]['Electrolyzer Input'].groupby(month).mean().max() * k_end
+                o_deg = opts[r]
+                if need > o_deg.ely:
+                    d = base[r]
+                    o_deg = best(d, (d['pv'] > 0) & (d['tank'] > 0) & (d['ely'] >= need))
+                e = dict(hydrogen_effect(r, o_deg, ref_for(o_deg, base[0])))
+                add_npc, add_co2 = degradation_effect(ts[r], o_deg, rate)
                 e['d_npc_total'] += add_npc
                 e['d_co2'] += add_co2
-                e['lcoh'] += add_npc / opts[r]['pvaf'] / H2[r]
-                e['abatement'] = e['d_npc_total'] / opts[r]['pvaf'] / -e['d_co2'] if e['d_co2'] < 0 else np.nan
-                tor.append(dict(ratio=r, parameter='degradation', value=rate, config=config(opts[r]), **e))
+                e['lcoh'] += add_npc / o_deg['pvaf'] / H2[r]
+                e['abatement'] = e['d_npc_total'] / o_deg['pvaf'] / -e['d_co2'] if e['d_co2'] < 0 else np.nan
+                tor.append(dict(ratio=r, parameter='degradation', value=rate, config=config(o_deg), ely_needed_kw=need, **e))
         tor = pd.DataFrame(tor)
         tor.to_csv(OUT / 'step4_sensitivity.csv', index=False, float_format='%.4f')
-        cut = ENGINE_GAIN / (1 + ENGINE_GAIN)
         eng = []
-        for r in RATIOS[1:]:
-            o, e = (opts[r], hyd.loc[r])
-            ely = e.ely_from_grid_kwh + e.ely_from_pv_kwh
-            d_co2 = -cut * (o.ng_m3 * F_NG + ely * F_GRID) / 1000
-            d_opex = -cut * (o.ng_m3 * C_NG + e.ely_from_grid_kwh * C_IMPORT + e.ely_from_pv_kwh * o.sell)
-            eng.append(dict(ratio=r, gain=ENGINE_GAIN, fuel_cut=cut, d_co2=d_co2, d_opex=d_opex, h2_effect_co2=e.d_co2, h2_effect_co2_with_gain=e.d_co2 + d_co2, h2_effect_opex=e.d_opex, h2_effect_opex_with_gain=e.d_opex + d_opex))
+        for gain in (ENGINE_GAIN, -ENGINE_GAIN):
+            cut = gain / (1 + gain)
+            for r in RATIOS[1:]:
+                o, e = (opts[r], hyd.loc[r])
+                ely = e.ely_from_grid_kwh + e.ely_from_pv_kwh
+                d_co2 = -cut * (o.ng_m3 * F_NG + ely * F_GRID) / 1000
+                d_opex = -cut * (o.ng_m3 * C_NG + e.ely_from_grid_kwh * C_IMPORT + e.ely_from_pv_kwh * o.sell)
+                eng.append(dict(ratio=r, gain=gain, fuel_cut=cut, d_co2=d_co2, d_opex=d_opex, h2_effect_co2=e.d_co2, h2_effect_co2_with_gain=e.d_co2 + d_co2, h2_effect_opex=e.d_opex, h2_effect_opex_with_gain=e.d_opex + d_opex))
         eng = pd.DataFrame(eng)
         eng.to_csv(OUT / 'step4_engine_efficiency_bound.csv', index=False, float_format='%.4f')
         sells = np.round(np.arange(0, H.EXPORT_GROSS + 1e-09, 0.0025), 4)
