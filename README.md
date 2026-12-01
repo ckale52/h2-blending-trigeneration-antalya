@@ -80,3 +80,12 @@ study/
 - Weather: TMYx typical meteorological year for Antalya Airport, 2009-2023, Climate.OneBuilding.Org
   (`study/01_demand/data/TUR_AL_Antalya.AP.173000_TMYx.2009-2023.epw`).
 - Equipment data, costs, tariffs and emission factors are given with their sources in the article.
+
+## Licence
+
+- `analysis.py` is released under the MIT License (`LICENSE`).
+- The data and result files produced in this study (the hourly demand and plant series, the load
+  series, the HOMER Pro model files and their exported results, the result tables and the figures)
+  are released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).
+- The building model and the weather file are the work of their sources, named under "Inputs and
+  their sources", and remain under the terms of those sources.
