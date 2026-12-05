@@ -387,6 +387,7 @@ def demand_figures(run=True):
     SEASONS = [('Winter', [11, 0, 1]), ('Spring', [2, 3, 4]), ('Summer', [5, 6, 7]), ('Autumn', [8, 9, 10])]
     FIG_W_IN = 7.0
     TITLE_PT, LABEL_PT, TICK_PT, LEG_PT = (10.0, 9.0, 8.0, 7.5)
+    BREAKDOWN_TEXT = dict(fontsize=LABEL_PT, fontweight='normal')
     C_EL, C_TH, C_CO = ('#2E75B6', '#C0392B', '#16A085')
     E_SUB, TH_SUB = ('$_\\mathrm{e}$', '$_\\mathrm{th}$')
     EL_PARTS = [('Cooling:Electricity_kW', 'Cooling (electric chiller)', '#5DADE2'), ('Fans:Electricity_kW', 'Fans', '#48C9B0'), ('InteriorLights:Electricity_kW', 'Lighting', '#F4D03F'), ('InteriorEquipment:Electricity_kW', 'Equipment', '#AF7AC5')]
@@ -449,8 +450,8 @@ def demand_figures(run=True):
             bottom += v
         ax.set_xticks(x)
         ax.set_xticklabels(MONTHS, fontsize=TICK_PT, rotation=45)
-        ax.set_ylabel(ylab, fontsize=LABEL_PT)
-        ax.set_title(title, fontsize=TITLE_PT)
+        ax.set_ylabel(ylab, **BREAKDOWN_TEXT)
+        ax.set_title(title, **BREAKDOWN_TEXT)
         ax.tick_params(axis='y', labelsize=TICK_PT)
         inside_legend(ax, bottom.max(), total)
         ax.grid(True, axis='y', alpha=0.3)
@@ -468,9 +469,9 @@ def demand_figures(run=True):
             ax.bar(x, v, 0.86, bottom=bottom, label=extra[1], color=extra[2], edgecolor='white', linewidth=0.3)
             bottom += v
         ax.set_xticks(range(0, 24, 4))
-        ax.set_xlabel('Hour of the day', fontsize=LABEL_PT)
-        ax.set_ylabel(ylab, fontsize=LABEL_PT)
-        ax.set_title(title, fontsize=TITLE_PT)
+        ax.set_xlabel('Hour of the day', **BREAKDOWN_TEXT)
+        ax.set_ylabel(ylab, **BREAKDOWN_TEXT)
+        ax.set_title(title, **BREAKDOWN_TEXT)
         ax.tick_params(labelsize=TICK_PT)
         inside_legend(ax, bottom.max(), total)
         ax.grid(True, axis='y', alpha=0.3)
